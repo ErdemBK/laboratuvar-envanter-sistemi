@@ -72,60 +72,115 @@ Uygulamayı bulut veritabanına bağlamak için ücretsiz bir **Neon PostgreSQL*
 
 ---
 
-## Kurulum ve Çalıştırma
+## Hazır Paket İndirme (GitHub Releases)
 
-Depoyu bilgisayarınıza klonlayın ve proje dizinine girin:
+Uygulamayı Python veya geliştirici aracı kurmadan doğrudan çalıştırmak için [GitHub Releases](https://github.com/ErdemBK/laboratuvar-envanter-sistemi/releases) sayfasından işletim sisteminize uygun arşivi indirin:
+
+### Windows (`Bulut_Envanter_Sistemi-win64.zip`)
+
+1. `Bulut_Envanter_Sistemi-win64.zip` dosyasını indirin ve bir klasöre çıkartın.
+2. Çıkan `Bulut_Envanter_Sistemi` klasörü içindeki `Bulut_Envanter_Sistemi.exe` dosyasına çift tıklayarak uygulamayı başlatın.
+
+### Linux (`Bulut_Envanter_Sistemi-linux-x64.tar.gz`)
 
 ```bash
-git clone https://github.com/ErdemBK/laboratuvar-envanter-sistemi.git
-cd laboratuvar-envanter-sistemi
+tar -xzf Bulut_Envanter_Sistemi-linux-x64.tar.gz
+cd Bulut_Envanter_Sistemi
+chmod +x Bulut_Envanter_Sistemi
+./Bulut_Envanter_Sistemi
+```
+
+*(Eksik Qt6 veya xcb sistem kütüphanesi uyarısı alırsanız aşağıdaki "Linux Sistem Gereksinimleri" komutunu çalıştırın.)*
+
+### macOS (`Bulut_Envanter_Sistemi-macos-arm64.zip`)
+
+1. `Bulut_Envanter_Sistemi-macos-arm64.zip` dosyasını indirin ve arşivden `Bulut_Envanter_Sistemi.app` paketini çıkartın.
+2. İlk açılışta imzasız uygulama (Gatekeeper) uyarısı çıkarsa uygulamaya **Sağ Tık -> Aç** yapın veya terminalde şu tek satırlık komutu çalıştırın:
+
+```bash
+xattr -cr Bulut_Envanter_Sistemi.app
+```
+
+---
+
+## Kaynak Koddan Kurulum
+
+### Linux Sistem Gereksinimleri (Ubuntu / Debian)
+
+Qt6 (`xcb`) ve Python sanal ortam (`venv`) hatasına takılmamak için kurulumdan önce aşağıdaki tek satırlık ön hazırlık komutunu çalıştırın:
+
+```bash
+sudo apt update && sudo apt install -y python3-venv libxcb-cursor0 libegl1 libxkbcommon-x11-0 libgl1
 ```
 
 ### Windows
 
 ```powershell
+git clone https://github.com/ErdemBK/laboratuvar-envanter-sistemi.git
+cd laboratuvar-envanter-sistemi
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python main.py
 ```
 
-### Linux / macOS
+### Linux
 
 ```bash
+git clone https://github.com/ErdemBK/laboratuvar-envanter-sistemi.git
+cd laboratuvar-envanter-sistemi
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python3 main.py
 ```
 
-*(Alternatif olarak her platformda `python -m src.app` komutuyla da başlatılabilir.)*
+### macOS
+
+```bash
+git clone https://github.com/ErdemBK/laboratuvar-envanter-sistemi.git
+cd laboratuvar-envanter-sistemi
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python3 main.py
+```
+
+*(Alternatif olarak her platformda sanal ortam aktifken `python -m src.app` komutuyla da başlatılabilir.)*
 
 ---
 
-## Dağıtım ve PyInstaller Paketleme
+## Kendi Paketini Derleme (PyInstaller)
 
-Uygulamayı son kullanıcılar için bağımsız çalıştırılabilir paket (`--onedir`) haline getirmek için sanal ortam içinde aşağıdaki komutu kullanabilirsiniz:
+Uygulamayı kendi bilgisayarınızda bağımsız çalıştırılabilir paket (`--onedir`) haline getirmek için sanal ortam aktifken PyInstaller kurun ve platformunuza uygun komutu çalıştırın:
 
 ### Windows
 
 ```powershell
+pip install pyinstaller
 .\.venv\Scripts\pyinstaller.exe --noconfirm --clean --onedir --windowed --name "Bulut_Envanter_Sistemi" --specpath build --hidden-import=PySide6.QtSvg --hidden-import=psycopg2 --collect-submodules=src main.py
 ```
 
-Çıktı `dist/Bulut_Envanter_Sistemi/Bulut_Envanter_Sistemi.exe` dizininde oluşur.
+Oluşan çalıştırılabilir dosya: `dist/Bulut_Envanter_Sistemi/Bulut_Envanter_Sistemi.exe`
 
-### Linux / macOS
+### Linux
 
 ```bash
+pip install pyinstaller
+pyinstaller --noconfirm --clean --onedir --windowed --name "Bulut_Envanter_Sistemi" --specpath build --hidden-import=PySide6.QtSvg --hidden-import=psycopg2 --collect-submodules=src main.py
+chmod +x dist/Bulut_Envanter_Sistemi/Bulut_Envanter_Sistemi
+```
+
+Oluşan çalıştırılabilir dosya: `dist/Bulut_Envanter_Sistemi/Bulut_Envanter_Sistemi`
+
+### macOS
+
+```bash
+pip install pyinstaller
 pyinstaller --noconfirm --clean --onedir --windowed --name "Bulut_Envanter_Sistemi" --specpath build --hidden-import=PySide6.QtSvg --hidden-import=psycopg2 --collect-submodules=src main.py
 ```
 
-Linux üzerinde çalıştırmadan önce ikili dosyaya çalıştırma izni verin:
-
-```bash
-chmod +x dist/Bulut_Envanter_Sistemi/Bulut_Envanter_Sistemi
-```
+Oluşan uygulama paketi: `dist/Bulut_Envanter_Sistemi.app` (ikili dosya yolu: `dist/Bulut_Envanter_Sistemi.app/Contents/MacOS/Bulut_Envanter_Sistemi`)
 
 ---
 
