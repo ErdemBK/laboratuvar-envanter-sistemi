@@ -1,10 +1,10 @@
-# 🧪 Bulut Tabanlı Laboratuvar Envanter Sistemi v3.0
+# Bulut Tabanlı Laboratuvar Envanter Sistemi v3.0
 
 Laboratuvar envanterini, kimyasal stoklarını ve malzeme hareketlerini çok kullanıcılı olarak takip eden; **PySide6** (Qt) native masaüstü arayüzü ve **ilişkisel PostgreSQL** (Neon.tech) altyapısı üzerine kurulu çapraz platform masaüstü uygulamasıdır.
 
 ---
 
-## 🚀 Öne Çıkan Özellikler
+## Öne Çıkan Özellikler
 
 * **PySide6 Native Masaüstü Arayüzü:** Windows, Linux ve macOS üzerinde yerel performansla çalışan, donma yapmayan modern kullanıcı arayüzü (`QThreadPool` arka plan worker'ları ile asenkron veritabanı ve G/Ç işlemleri).
 * **İlişkisel PostgreSQL Mimarisi:** Veriler tek JSON satırı yerine normalize edilmiş ilişkisel tablolarda (`kullanicilar`, `konumlar`, `malzemeler`, `gecmis`) tutulur; eski v2.0 `lab_bulut_verisi` kayıtları tek seferlik olarak otomatik taşınır.
@@ -18,16 +18,19 @@ Laboratuvar envanterini, kimyasal stoklarını ve malzeme hareketlerini çok kul
 
 ---
 
-## ☁️ Neon Bağlantı Linki Nasıl Alınır? (Adım Adım Rehber)
+## Neon Bağlantı Linki Nasıl Alınır? (Adım Adım Rehber)
 
 Uygulamayı bulut veritabanına bağlamak için ücretsiz bir **Neon PostgreSQL** veritabanı oluşturabilirsiniz:
 
-1. **[neon.tech](https://neon.tech)** adresinden ücretsiz hesap oluşturun ve yeni bir proje (**Create Project**) başlatın.
+1. **[neon.tech](https://neon.tech)** adresinden ücretsiz hesap oluşturun ve yeni bir proje (**New project**) açın. Panelinize giriş yaptıktan sonra sol menüdeki **Projects** ekranından oluşturduğunuz projeye tıklayın:
+
+   ![Neon Projeler Ekranı](docs/images/neon_projeler.png)
+
 2. Proje paneliniz açıldığında sol üstteki **Connect** butonuna tıklayın:
 
    ![Neon Connect Butonu](docs/images/neon_connect_buton.png)
 
-3. Açılan bağlantı penceresinde **Show password** seçeneği kapalıyken **Copy** butonuna tıklayarak `postgresql://...` ile başlayan bağlantı adresini kopyalayın:
+3. Açılan bağlantı penceresinde **Show password** seçeneği kapalıyken **Copy** (veya **Copy snippet**) butonuna tıklayarak `postgresql://...` ile başlayan bağlantı adresini kopyalayın:
 
    ```text
    postgresql://KULLANICI_ADI:SIFRE@ep-ornek-123456.eu-central-1.aws.neon.tech/neondb?sslmode=require
@@ -35,13 +38,17 @@ Uygulamayı bulut veritabanına bağlamak için ücretsiz bir **Neon PostgreSQL*
 
    ![Neon Bağlantı Adresi](docs/images/neon_connection_string.png)
 
-4. Uygulamayı başlatıp kopyaladığınız bağlantı adresini giriş alanına yapıştırın. Bağlantı kurulduğunda envanter ekranınız kullanıma hazır olacaktır:
+4. Uygulamayı başlatıp kopyaladığınız bağlantı adresini **PostgreSQL Bağlantı Linki** alanına yapıştırın ve **Bağlan** butonuna tıklayın:
+
+   ![Uygulama Bağlantı Ekranı](docs/images/uygulama_baglanti.png)
+
+5. Bağlantı kurulduğunda ve kullanıcı seçildiğinde envanter ekranınız kullanıma hazır olacaktır:
 
    ![Uygulama Envanter Ekranı](docs/images/uygulama_envanter.png)
 
 ---
 
-## 🛠️ Kullanılan Teknolojiler ve Proje Yapısı
+## Kullanılan Teknolojiler ve Proje Yapısı
 
 * **Dil:** Python 3.11+
 * **Arayüz:** PySide6 (`PySide6`, `PySide6.QtSvg`)
@@ -65,7 +72,7 @@ Uygulamayı bulut veritabanına bağlamak için ücretsiz bir **Neon PostgreSQL*
 
 ---
 
-## 💻 Kurulum ve Çalıştırma
+## Kurulum ve Çalıştırma
 
 Depoyu bilgisayarınıza klonlayın ve proje dizinine girin:
 
@@ -74,7 +81,7 @@ git clone https://github.com/ErdemBK/laboratuvar-envanter-sistemi.git
 cd laboratuvar-envanter-sistemi
 ```
 
-### 🪟 Windows
+### Windows
 
 ```powershell
 python -m venv .venv
@@ -83,7 +90,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-### 🐧 Linux / 🍎 macOS
+### Linux / macOS
 
 ```bash
 python3 -m venv .venv
@@ -96,11 +103,11 @@ python3 main.py
 
 ---
 
-## 📦 Dağıtım ve PyInstaller Paketleme
+## Dağıtım ve PyInstaller Paketleme
 
 Uygulamayı son kullanıcılar için bağımsız çalıştırılabilir paket (`--onedir`) haline getirmek için sanal ortam içinde aşağıdaki komutu kullanabilirsiniz:
 
-### 🪟 Windows
+### Windows
 
 ```powershell
 .\.venv\Scripts\pyinstaller.exe --noconfirm --clean --onedir --windowed --name "Bulut_Envanter_Sistemi" --specpath build --hidden-import=PySide6.QtSvg --hidden-import=psycopg2 --collect-submodules=src main.py
@@ -108,7 +115,7 @@ Uygulamayı son kullanıcılar için bağımsız çalıştırılabilir paket (`-
 
 Çıktı `dist/Bulut_Envanter_Sistemi/Bulut_Envanter_Sistemi.exe` dizininde oluşur.
 
-### 🐧 Linux / 🍎 macOS
+### Linux / macOS
 
 ```bash
 pyinstaller --noconfirm --clean --onedir --windowed --name "Bulut_Envanter_Sistemi" --specpath build --hidden-import=PySide6.QtSvg --hidden-import=psycopg2 --collect-submodules=src main.py
