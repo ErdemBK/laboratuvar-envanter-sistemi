@@ -1,135 +1,131 @@
-# 🧪 Bulut Tabanlı Laboratuvar Envanter Sistemi v2.0 (Cloud-Based Laboratory Inventory System)
+# 🧪 Bulut Tabanlı Laboratuvar Envanter Sistemi v3.0
 
-Modern, hızlı, güvenli ve çoklu kullanıcı destekli bir şekilde laboratuvar envanterini, kimyasal stoklarını ve malzeme hareketlerini takip etmek için geliştirilmiş bulut tabanlı bir masaüstü uygulamasıdır. Projenin ilk versiyonundaki yerel SQLite ve CustomTkinter mimarisi; yerini **Flet (Flutter tabanlı) UI framework** ve **Neon PostgreSQL bulut veritabanı** entegrasyonuna bırakarak tamamen cross-platform, çok kullanıcılı ve gerçek zamanlı senkronizasyon yeteneğine kavuşturulmuştur.
-
-## 🚀 Öne Çıkan Özellikler
-
-* **Modern & Reaktif Arayüz:** Flet ile geliştirilmiş, kullanıcı dostu, göz yormayan ve asenkron mimariye sahip modern Karanlık/Aydınlık tema desteği.
-* **☁️ Bulut Veritabanı Entegrasyonu:** Gücünü Neon PostgreSQL altyapısından alan, dünyanın her yerinden anlık erişilebilir ve şifrelenmiş güvenli veritabanı bağlantısı.
-* **👥 Çoklu Kullanıcı & Oturum Yönetimi:** Laboratuvarda hangi personelin hangi işlemi gerçekleştirdiğini izleyen, kullanıcı bazlı kimlik doğrulama sistemi.
-* **Çift Dil Desteği:** Tek tuşla arayüzdeki tüm dinamik metinleri, toast bildirimlerini ve alert dialogları Türkçe (TR) ve İngilizce (EN) dilleri arasında anında dönüştüren lokalizasyon katmanı.
-* **Gelişmiş Geri Al/İleri Al (Undo/Redo):** Bellek üstünde nesne tabanlı çalışan ve hiçbir Flet versiyon güncellemesinden etkilenmeyecek şekilde optimize edilmiş Geri Al / İleri Al mekanizması.
-* **Akıllı İçe/Dışa Aktarma:** Envanter verilerini otomatik olarak konumlara göre sıralı şekilde ve işlem geçmişini Excel (`.csv`) formatında dışa aktarma; mevcut Excel ve JSON verilerini sisteme güvenli bir şekilde yükleme katmanı.
-* **Kullanıcı Bazlı Log (Detaylı Denetim Kaydı):** Hangi işlemin hangi kullanıcı tarafından, ne zaman yapıldığını; miktar değişikliklerinde eski ve yeni değerlerin ne olduğunu saniyesi saniyesine takip eden gelişmiş hareket geçmişi.
-* **📊 Akıllı Kota Takibi:** Bağlantı bilgileri menüsü üzerinden PostgreSQL sistem dosyalarının boyutunu ve Neon Free Tier üzerindeki anlık 500 MB'lık kota kullanım oranını görsel ProgressBar ile takip edebilme.
-
-### 🛡️ Otomatik Yedekleme ve Veri Güvenliği
-
-Sisteminizdeki laboratuvar verilerinin kaybolmasını veya yanlışlıkla silinmesini önlemek için uygulamada **Akıllı Otomatik Yerel Yedekleme** ve **Bulut Kurtarma** sistemi bulunmaktadır:
-
-* Uygulama içerisinde herhangi bir malzeme ekleme, silme veya düzenleme işlemi gerçekleştirildiğinde, o anki veritabanınızın tam bir kopyası (`.json` formatında) programın bulunduğu yerdeki **`Yedekler`** klasörüne otomatik olarak kaydedilir.
-* Dosya kirliliğini ve disk doluluğunu önlemek amacıyla sistem sadece **en güncel 5 yedeği** tutar, daha eski yedekler arka planda otomatik olarak temizlenir.
-* Herhangi bir veri kaybı veya bulut senkronizasyon problemi yaşarsanız, uygulama içindeki **Yedekleme -> Veritabanı (JSON) Yükle** seçeneğini kullanarak `Yedekler` klasöründeki istediğiniz tarihi seçip sisteminizi anında eski haline döndürebilirsiniz.
-
-## 🛠️ Kullanılan Teknolojiler
-
-* **Dil:** Python 3.11+
-* **Arayüz Frameworkü:** Flet (Flutter for Python)
-* **Veritabanı Motoru:** PostgreSQL (Hosted on Neon.tech)
-* **Veritabanı Sürücüsü:** Psycopg2-binary
-* **Mimari:** Modüler Nesne Yönelimli Programlama (OOP) ve Event-Driven UI
-
-## 📐 Proje Yapısı
-
-Proje, spagetti kod yapısından tamamen uzak, katmanlı ve her modülün kendi sorumluluğuna sahip olduğu clean-code prensiplerine uygun tasarlanmıştır:
-
-* `main.py`: Uygulama yaşam döngüsü, pencere ayarları ve ana yönlendirici (Router).
-* `ayarlar.py`: Renk paletleri, font konfigürasyonları ve TR/EN dil sözlükleri ile çeviri motoru.
-* `veri.py`: PostgreSQL bulut bağlantı motoru, Undo/Redo hafıza yönetimi, otomatik yedekleme ve SQL sorguları.
-* `ui_bilesenleri.py`: Toast mesajları, dialog pencereleri ve native işletim sistemi (Windows/Linux/Mac) dosya pencereleri araçları.
-* `sayfa_baglanti.py`: Bulut veritabanı bağlantı ekranı ve link doğrulama katmanı.
-* `sayfa_kullanici.py`: Kullanıcı giriş ve oturum yönetim ekranı.
-* `sayfa_envanter.py`: Gelişmiş malzeme arama, filtreleme, alfabetik sıralama ve listeleme arayüzü.
-* `sayfa_ekle.py`: Yuvarlatılmış modern hatlara (Smooth UI) sahip, validasyon korumalı yeni malzeme ekleme formu.
-* `sayfa_konumlar.py`: Laboratuvar içi oda, dolap ve raf lokasyon yönetim modülü (Konum silindiğinde malzemeleri otomatik koruma altına alır).
-* `sayfa_gecmis.py`: Kullanıcı aksiyonlarını geriye dönük detaylarıyla listeleyen loglama arayüzü.
-* `sayfa_yedekleme.py`: Manuel veri yedekleme, Excel çıktısı alma ve bulut kurtarma arayüzü.
+Laboratuvar envanterini, kimyasal stoklarını ve malzeme hareketlerini çok kullanıcılı olarak takip eden; **PySide6** (Qt) native masaüstü arayüzü ve **ilişkisel PostgreSQL** (Neon.tech) altyapısı üzerine kurulu çapraz platform masaüstü uygulamasıdır.
 
 ---
 
-## 🚀 Kurulum ve Çalıştırma
+## 🚀 Öne Çıkan Özellikler
 
-Öncelikle depoyu bilgisayarınıza indirin ve proje klasörüne giriş yapın:
+* **PySide6 Native Masaüstü Arayüzü:** Windows, Linux ve macOS üzerinde yerel performansla çalışan, donma yapmayan modern kullanıcı arayüzü (`QThreadPool` arka plan worker'ları ile asenkron veritabanı ve G/Ç işlemleri).
+* **İlişkisel PostgreSQL Mimarisi:** Veriler tek JSON satırı yerine normalize edilmiş ilişkisel tablolarda (`kullanicilar`, `konumlar`, `malzemeler`, `gecmis`) tutulur; eski v2.0 `lab_bulut_verisi` kayıtları tek seferlik olarak otomatik taşınır.
+* **Çoklu Kullanıcı Oturum Takibi:** Laboratuvarda hangi kullanıcının hangi işlemi gerçekleştirdiğini izleyen oturum seçimi ve detaylı hareket geçmişi.
+* **Opsiyonel SKT (Son Kullanma Tarihi):** Kimyasal ve sarf malzemeler için isteğe bağlı son kullanma tarihi takibi ve durum gösterimi.
+* **Satır Bazlı Geri Al / İleri Al (Undo/Redo):** Bellek üzerinde satır bazlı çalışan hızlı ve güvenli Geri Al / İleri Al motoru.
+* **Otomatik Yerel Yedekleme (`QStandardPaths`):** İşletim sisteminin standart veri dizininde (`AppDataLocation`) otomatik olarak en güncel **son 5 yedeği** (`.json`) saklar; yapılandırma ise `AppConfigLocation` altında tutulur.
+* **CSV & JSON İçe / Dışa Aktarma:** Envanter ve işlem geçmişini CSV olarak dışa aktarma, CSV/JSON dosyalarından güvenli içe aktarma ve yedekten geri yükleme.
+* **Açık / Koyu Tema ve TR / EN Çift Dil:** Tek tıkla Aydınlık/Karanlık tema ve Türkçe/İngilizce dil geçişi.
+* **Neon 500 MB Kota Takibi:** Bağlantı bilgileri penceresinden veritabanı doluluk oranını anlık takip edebilme.
+
+---
+
+## ☁️ Neon Bağlantı Linki Nasıl Alınır? (Adım Adım Rehber)
+
+Uygulamayı bulut veritabanına bağlamak için ücretsiz bir **Neon PostgreSQL** veritabanı oluşturabilirsiniz:
+
+1. **[neon.tech](https://neon.tech)** adresinden ücretsiz hesap oluşturun ve yeni bir proje (**Create Project**) başlatın.
+2. Proje paneliniz açıldığında sol üstteki **Connect** butonuna tıklayın:
+
+   ![Neon Connect Butonu](docs/images/neon_connect_buton.png)
+
+3. Açılan bağlantı penceresinde **Show password** seçeneği kapalıyken **Copy** butonuna tıklayarak `postgresql://...` ile başlayan bağlantı adresini kopyalayın:
+
+   ```text
+   postgresql://KULLANICI_ADI:SIFRE@ep-ornek-123456.eu-central-1.aws.neon.tech/neondb?sslmode=require
+   ```
+
+   ![Neon Bağlantı Adresi](docs/images/neon_connection_string.png)
+
+4. Uygulamayı başlatıp kopyaladığınız bağlantı adresini giriş alanına yapıştırın. Bağlantı kurulduğunda envanter ekranınız kullanıma hazır olacaktır:
+
+   ![Uygulama Envanter Ekranı](docs/images/uygulama_envanter.png)
+
+---
+
+## 🛠️ Kullanılan Teknolojiler ve Proje Yapısı
+
+* **Dil:** Python 3.11+
+* **Arayüz:** PySide6 (`PySide6`, `PySide6.QtSvg`)
+* **Veritabanı:** PostgreSQL (`psycopg2-binary`)
+* **Test:** `pytest`
+* **Paketleme:** PyInstaller
+
+```text
+├── main.py              # Kök giriş noktası (src.app:main çağrısı)
+├── requirements.txt     # Sürüm pinli bağımlılıklar
+├── src/
+│   ├── app.py           # QApplication başlatıcı ve sys.excepthook
+│   ├── config.py        # QStandardPaths yapılandırma, loglama ve dil
+│   ├── db.py            # İlişkisel PostgreSQL şeması, CRUD, Undo/Redo, migrasyon
+│   ├── backup.py        # Otomatik son 5 yerel yedek, CSV/JSON içe-dışa aktarma
+│   ├── workers.py       # QThreadPool arka plan worker altyapısı
+│   └── ui/              # PySide6 ekranları, tema stilleri ve SVG ikonlar
+├── tests/               # pytest birim ve arayüz testleri
+└── docs/                # Mimari tasarım, yol haritası ve rehber görselleri
+```
+
+---
+
+## 💻 Kurulum ve Çalıştırma
+
+Depoyu bilgisayarınıza klonlayın ve proje dizinine girin:
 
 ```bash
 git clone https://github.com/ErdemBK/laboratuvar-envanter-sistemi.git
 cd laboratuvar-envanter-sistemi
 ```
 
-Ardından kullandığınız işletim sistemine göre aşağıdaki adımları takip edin:
+### 🪟 Windows
 
-### 🪟 Windows Kullanıcıları İçin
-
-1. Gerekli kütüphaneleri kurun:
-```cmd
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-```
-
-2. Uygulamayı başlatın:
-```cmd
 python main.py
 ```
 
-### 🐧 Linux / macOS Kullanıcıları İçin
+### 🐧 Linux / 🍎 macOS
 
-1. Gerekli kütüphaneleri kurun:
 ```bash
-python3 -m pip install -r requirements.txt
-```
-
-2. Uygulamayı başlatın:
-```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 python3 main.py
 ```
 
----
-
-## 📦 Dağıtım ve Dağıtılabilir Sürüm (.exe / Binary) Oluşturma
-
-Terminal bağımlılığı olmadan, uygulamayı tek bir yürütülebilir dosya haline getirip son kullanıcılara dağıtmak için aşağıdaki komutları kullanabilirsiniz:
-
-### 🪟 Windows İçin Paketleme (.exe)
-
-**Flet CLI kullanarak (Önerilen):**
-```cmd
-flet pack main.py --name "Bulut_Envanter_Sistemi"
-```
-
-**Standart PyInstaller kullanarak:**
-```cmd
-pip install pyinstaller
-pyinstaller --noconfirm --onefile --windowed main.py
-```
-*(İşlem bittiğinde çalıştırılabilir `.exe` dosyanız `dist/` klasörünün içinde yer alacaktır.)*
-
-### 🐧 Linux / macOS İçin Paketleme (Binary)
-
-**Flet CLI kullanarak (Önerilen):**
-```bash
-flet pack main.py --name "Bulut_Envanter_Sistemi"
-```
-
-**Standart PyInstaller kullanarak:**
-```bash
-python3 -m pip install pyinstaller
-pyinstaller --noconfirm --onefile --windowed main.py
-```
-
-#### ⚠️ Linux Kullanıcıları İçin Çalıştırma İzni Notu:
-Derleme işlemi bittikten sonra, `dist/` klasörü içinde oluşan dosyayı çift tıklayarak çalıştırabilmek için işletim sisteminden izin vermeniz gerekir. İki yöntemden birini seçebilirsiniz:
-
-* **Yöntem 1 (Terminal ile):** Dosyanın bulunduğu klasörde terminal açın ve şu komutu çalıştırın:
-```bash
-chmod +x Bulut_Envanter_Sistemi
-```
-
-* **Yöntem 2 (Arayüz ile):** Dosyaya sağ tıklayıp **Özellikler > İzinler (Properties > Permissions)** sekmesine gelin. Oradaki **"Dosyayı bir program gibi çalıştırmaya izin ver" (Allow executing file as program)** seçeneğini işaretleyin.
+*(Alternatif olarak her platformda `python -m src.app` komutuyla da başlatılabilir.)*
 
 ---
 
-> [!IMPORTANT]  
-> **Önemli Güvenlik ve Kota Notu:** > 1. PostgreSQL mimarisinin doğası gereği, veritabanı tamamen boş olsa dahi sistem katalogları ve şema dosyaları nedeniyle standart olarak `~7.5 MB` depolama alanı kaplar. Uygulama içerisine ekleyeceğiniz her bir malzeme kaydı sadece birkaç bayt boyutunda yer kapladığından, Neon Free Tier tarafından sunulan 500 MB'lık ücretsiz kota on binlerce ürünlük bir laboratuvarda dahi güvenle yetecektir.  
-> 2. Güvenliğiniz için bulut veritabanı bağlantı linkinizi (`postgresql://...`) kimseyle paylaşmayınız.
+## 📦 Dağıtım ve PyInstaller Paketleme
+
+Uygulamayı son kullanıcılar için bağımsız çalıştırılabilir paket (`--onedir`) haline getirmek için sanal ortam içinde aşağıdaki komutu kullanabilirsiniz:
+
+### 🪟 Windows
+
+```powershell
+.\.venv\Scripts\pyinstaller.exe --noconfirm --clean --onedir --windowed --name "Bulut_Envanter_Sistemi" --specpath build --hidden-import=PySide6.QtSvg --hidden-import=psycopg2 --collect-submodules=src main.py
+```
+
+Çıktı `dist/Bulut_Envanter_Sistemi/Bulut_Envanter_Sistemi.exe` dizininde oluşur.
+
+### 🐧 Linux / 🍎 macOS
+
+```bash
+pyinstaller --noconfirm --clean --onedir --windowed --name "Bulut_Envanter_Sistemi" --specpath build --hidden-import=PySide6.QtSvg --hidden-import=psycopg2 --collect-submodules=src main.py
+```
+
+Linux üzerinde çalıştırmadan önce ikili dosyaya çalıştırma izni verin:
+
+```bash
+chmod +x dist/Bulut_Envanter_Sistemi/Bulut_Envanter_Sistemi
+```
+
+---
+
+> [!IMPORTANT]
+> **Güvenlik ve Kota Notu**
+> 1. PostgreSQL sistem katalogları ve şema dosyaları nedeniyle yeni oluşturulan boş bir veritabanı dahi standart olarak **~7.5 MB** yer kaplar. Eklenen her malzeme kaydı yalnızca birkaç bayt boyutunda olduğu için Neon Free Tier'ın **500 MB** ücretsiz kotası binlerce kayıt için fazlasıyla yeterlidir.
+> 2. Güvenliğiniz için veritabanı bağlantı linkinizi (`postgresql://...`) üçüncü kişilerle veya herkese açık repolarda kesinlikle paylaşmayınız.
 
 ---
 **Geliştirici:** [Erdem Büyükkahraman](https://github.com/ErdemBK)

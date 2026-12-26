@@ -1,14 +1,18 @@
-# Derleme ve Önbellek Dosyaları
+# Sanal Ortam ve Test Önbelleği
+.venv/
+.pytest_cache/
+
+# Derleme ve Bytecode Artıkları
 __pycache__/
+*.pyc
 build/
 dist/
 *.spec
-*.pyc
 
-# Veritabanı, Yedekler ve Loglar
-Yedekler/
+# Veritabanı, Yerel Ayarlar, Yedekler ve Loglar
 yerel_hafiza.json
+Yedekler/
 .env
-app.log
+*.log
 *.db
 *.csv
